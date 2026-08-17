@@ -1,0 +1,23 @@
+name: Chess Stockfish worker
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: chess-stockfish-worker
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Process pending sync and analysis jobs
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: >-
+          curl --fail --show-error --silent --retry 2 --max-time 300
+          -H "Authorization: Bearer ${CRON_SECRET}"
+          "https://chess-tomas-projects-ab6e27cf.vercel.app/api/cron/worker?source=github-${{ github.run_id }}"
